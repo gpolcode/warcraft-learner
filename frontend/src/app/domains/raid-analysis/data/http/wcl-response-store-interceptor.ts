@@ -13,13 +13,23 @@ const UNREACHABLE_STATUS = 0;
 
 export const WCL_STORE_TALLY = new HttpContextToken<StoreTally>(() => ({ hits: 0, misses: 0 }));
 
+class BackendHandler extends HttpHandler {
+  constructor(private readonly backend: HttpBackend) {
+    super();
+  }
+
+  handle(req: HttpRequest<unknown>): Observable<HttpEvent<unknown>> {
+    return this.backend.handle(req);
+  }
+}
+
 // Registered behind the memory cache, which already folds a run's repeats and concurrent duplicates into one request here.
 @Injectable()
 export class WclResponseStoreInterceptor implements HttpInterceptor {
   private readonly environment = inject(ENVIRONMENT);
   private readonly logger = inject(LoggerService);
   // Straight to the backend, so the store's own requests skip the WCL retry and never re-enter this interceptor.
-  private readonly store = new HttpClient(inject(HttpBackend));
+  private readonly store = new HttpClient(new BackendHandler(inject(HttpBackend)));
   private reachable = this.environment.wclResponseCacheDir !== '';
 
   intercept(req: HttpRequest<unknown>, next: HttpHandler): Observable<HttpEvent<unknown>> {
