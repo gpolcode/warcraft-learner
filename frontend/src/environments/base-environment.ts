@@ -47,7 +47,7 @@ export const baseEnvironment: Environment = {
   appUrl: 'http://localhost:4200',
   ingestServerUrl: 'http://localhost:3000',
   dataBaseHref: '',
-  currentRaids: ['The Venomous Abyss'],
+  currentRaids: ['The Worldcore'],
   prioritySpecs: ['AssassinationRogue'],
   wclResponseCacheDir: '.wcl-cache',
   e2eReportCode: 'd9DFngCafqmLyQvN',
